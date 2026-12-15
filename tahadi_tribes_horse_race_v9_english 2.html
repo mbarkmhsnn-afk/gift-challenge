@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06170b">
+<title>Gift Challenge - Country Race</title>
+<style>
+:root{--bg:#030905;--panel:#102719;--green:#236c35;--gold:#d5bd62;--muted:#b6d0ba}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.wrap{width:min(100%,760px);margin:auto;padding:6px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 3px 10px}
+.title{font-size:20px;font-weight:950}
+.subtitle{font-size:11px;color:var(--muted);margin-top:2px}
+.live{background:#ef315a;border-radius:25px;padding:7px 11px;font-size:11px;font-weight:900;white-space:nowrap}
+.goal{background:#0d3219;border:1px solid #527c50;border-radius:9px;text-align:center;padding:7px;font-size:12px;color:#d5e8d5;margin-bottom:8px}
+
+.podium-box{margin:0 0 8px;background:linear-gradient(135deg,#142f1e,#0b2114);border:1px solid #668653;border-radius:11px;padding:6px 9px;box-shadow:inset 0 1px #ffffff16,0 3px 10px #0006}
+.podium-title{font-size:11px;font-weight:900;color:#e8d88b;text-align:center;margin-bottom:4px}
+.podium-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.podium-slot{min-height:34px;border-radius:7px;background:#ffffff0b;border:1px solid #ffffff18;display:flex;align-items:center;justify-content:center;gap:7px}
+.medal{font-size:15px}
+.podium-flag{font-size:21px;line-height:1;filter:drop-shadow(0 2px 2px #0008)}
+
+.cheer-banner{margin:0 0 7px;padding:7px 9px;text-align:center;border:1px solid #b99b43;border-radius:9px;background:linear-gradient(90deg,#183d23,#315d2d,#183d23);color:#ffe99a;font-size:12px;font-weight:900;min-height:32px;box-shadow:0 2px 10px #0005;transition:transform .18s,filter .18s}
+.cheer-banner.pop{animation:cheer-pop .48s ease}
+@keyframes cheer-pop{0%{transform:scale(.96);filter:brightness(1)}45%{transform:scale(1.025);filter:brightness(1.65)}100%{transform:scale(1);filter:brightness(1)}}
+.track{position:relative}
+.horse.boosted{filter:drop-shadow(0 0 5px #ffe77a) drop-shadow(0 2px 2px #102b12)}
+.gift-burst{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;font-weight:1000;color:#fff2a8;text-shadow:0 1px 3px #000;white-space:nowrap;z-index:6;pointer-events:none;animation:burst-up .72s ease-out forwards}
+@keyframes burst-up{0%{opacity:0;transform:translateY(0) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.12)}}
+.race{border:2px solid var(--gold);border-radius:13px;overflow:hidden;background:#174d25;box-shadow:0 5px 18px #0008}
+.race-head{height:28px;background:linear-gradient(90deg,#082b14,#174c25);display:flex;justify-content:space-between;align-items:center;padding:0 9px;font-size:11px;font-weight:900}
+.lanes{display:flex;flex-direction:column}
+.lane{height:clamp(32px,4vh,39px);min-height:32px;display:flex;align-items:center;direction:ltr;position:relative;overflow:hidden;border-bottom:1px solid #d5f2c344;background:linear-gradient(90deg,#174b25,#2e813c 55%,#1d602c);}
+.lane:nth-child(even){background:linear-gradient(90deg,#103f20,#276f34 55%,#174e24)}
+.flag{width:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;z-index:3}
+.flag span{display:block;font-size:22px;line-height:1;filter:drop-shadow(0 2px 2px #07190b);transform:perspective(80px) rotateY(-15deg);}
+.track{height:100%;flex:1;position:relative;overflow:hidden;background:linear-gradient(90deg,#ffffff05,transparent)}
+.track:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #e6f5d477}
+.track:after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0/10px 10px;z-index:4}
+.horse{position:absolute;left:0%;top:50%;font-size:25px;line-height:1;z-index:5;display:block;white-space:nowrap;filter:drop-shadow(0 2px 2px #102b12);transform:translateY(-50%) scaleX(-1);transform-origin:center;transition:left .28s ease-out;animation:horse-bob .28s ease-in-out infinite alternate;}
+@keyframes horse-bob{from{margin-top:-1px}to{margin-top:2px}}
+.lane.winner{box-shadow:inset 0 0 0 2px #ffe27a;background:linear-gradient(90deg,#5a4b15,#957d21,#5a4b15)}
+.status{display:none;margin-top:8px;background:#3d3210;border:1px solid #d5bd62;border-radius:9px;padding:9px;text-align:center;font-weight:900;font-size:14px}
+.status.show{display:block}
+.panel{margin-top:9px;background:var(--panel);border:1px solid #42684a;border-radius:12px;padding:9px}
+.panel h2{font-size:14px;margin:0 0 7px}
+.test-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.test-btn{background:#244c30;border:1px solid #598262;border-radius:7px;color:#fff;padding:5px 0;font-size:18px;min-width:0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.action{border:1px solid #668b68;background:#234b2d;color:#fff;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800}
+.small-note{font-size:10px;color:#b7cdb9;line-height:1.5;margin:7px 0 0}
+.wins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.win-row{display:flex;align-items:center;gap:7px;background:#183b24;border-radius:7px;padding:6px;font-size:11px}
+.win-row .flag-mini{font-size:18px}
+.win-row .name{flex:1}
+.win-row .count{font-weight:900;color:#ffe27a}
+.empty{color:#a9c3ad;font-size:11px}
+@media(max-width:430px){.wrap{padding:4px}.title{font-size:18px}.lane{height:clamp(31px,3.9vh,36px);min-height:31px}.flag{width:38px;flex-basis:38px}.flag span{font-size:20px}.horse{font-size:23px}.test-btn{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="header">
+    <div><div class="title">🏆 Gift Challenge</div></div>
+    <div class="live">● LIVE RACE</div>
+  </header>
+
+  <section class="podium-box" aria-label="Winners leaderboard">
+    <div class="podium-title">🏆 TOP WINNERS</div>
+    <div class="podium-slots" id="podium">
+      <div class="podium-slot"><span class="medal">🥇</span><span class="podium-flag">—</span></div>
+      <div class="podium-slot"><span class="medal">🥈</span><span class="podium-flag">—</span></div>
+      <div class="podium-slot"><span class="medal">🥉</span><span class="podium-flag">—</span></div>
+    </div>
+  </section>
+  <div class="cheer-banner" id="cheer" aria-live="polite">✨ Send a gift and cheer your country on! ✨</div>
+  <section class="race">
+    <div class="race-head" dir="ltr"><span>🏁 START</span><span>FINISH 🏁</span></div>
+    <div class="lanes" id="lanes"><div class="lane" data-code="SA"><div class="flag"><span>🇸🇦</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="AE"><div class="flag"><span>🇦🇪</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="KW"><div class="flag"><span>🇰🇼</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="QA"><div class="flag"><span>🇶🇦</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="OM"><div class="flag"><span>🇴🇲</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="YE"><div class="flag"><span>🇾🇪</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="BH"><div class="flag"><span>🇧🇭</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="EG"><div class="flag"><span>🇪🇬</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="IQ"><div class="flag"><span>🇮🇶</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="JO"><div class="flag"><span>🇯🇴</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="PS"><div class="flag"><span>🇵🇸</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="SY"><div class="flag"><span>🇸🇾</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="LB"><div class="flag"><span>🇱🇧</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="MA"><div class="flag"><span>🇲🇦</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="DZ"><div class="flag"><span>🇩🇿</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="TN"><div class="flag"><span>🇹🇳</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="LY"><div class="flag"><span>🇱🇾</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="SD"><div class="flag"><span>🇸🇩</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="TR"><div class="flag"><span>🇹🇷</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div>
+<div class="lane" data-code="IL"><div class="flag"><span>🇮🇱</span></div><div class="track"><span class="horse" aria-label="Horse">🐎</span></div></div></div>
+  </section>
+  <div class="status" id="status" role="status"></div>
+  <section class="panel">
+    <h2>GIFT TEST (Each tap = 1 coin)</h2>
+    <div class="test-grid"><button class="test-btn" type="button" onclick="addGift('SA',1)">🇸🇦</button>
+<button class="test-btn" type="button" onclick="addGift('AE',1)">🇦🇪</button>
+<button class="test-btn" type="button" onclick="addGift('KW',1)">🇰🇼</button>
+<button class="test-btn" type="button" onclick="addGift('QA',1)">🇶🇦</button>
+<button class="test-btn" type="button" onclick="addGift('OM',1)">🇴🇲</button>
+<button class="test-btn" type="button" onclick="addGift('YE',1)">🇾🇪</button>
+<button class="test-btn" type="button" onclick="addGift('BH',1)">🇧🇭</button>
+<button class="test-btn" type="button" onclick="addGift('EG',1)">🇪🇬</button>
+<button class="test-btn" type="button" onclick="addGift('IQ',1)">🇮🇶</button>
+<button class="test-btn" type="button" onclick="addGift('JO',1)">🇯🇴</button>
+<button class="test-btn" type="button" onclick="addGift('PS',1)">🇵🇸</button>
+<button class="test-btn" type="button" onclick="addGift('SY',1)">🇸🇾</button>
+<button class="test-btn" type="button" onclick="addGift('LB',1)">🇱🇧</button>
+<button class="test-btn" type="button" onclick="addGift('MA',1)">🇲🇦</button>
+<button class="test-btn" type="button" onclick="addGift('DZ',1)">🇩🇿</button>
+<button class="test-btn" type="button" onclick="addGift('TN',1)">🇹🇳</button>
+<button class="test-btn" type="button" onclick="addGift('LY',1)">🇱🇾</button>
+<button class="test-btn" type="button" onclick="addGift('SD',1)">🇸🇩</button>
+<button class="test-btn" type="button" onclick="addGift('TR',1)">🇹🇷</button>
+<button class="test-btn" type="button" onclick="addGift('IL',1)">🇮🇱</button></div>
+    <div class="actions">
+      <button class="action" onclick="resetRace()">Restart Race (Keep Wins)</button>
+      <button class="action" onclick="clearWins()">Clear Win History</button>
+    </div>
+    <p class="small-note">Test buttons only. Once connected, each 1-coin gift will move its linked horse one small step.</p>
+  </section>
+  <section class="panel">
+    <h2>🏆 WIN HISTORY — SAVED AFTER EACH RACE</h2>
+    <div id="wins" class="wins"><div class="empty">No winners yet.</div></div>
+    <p class="small-note">After a win, all horses return to the start. The win history is saved.</p>
+  </section>
+</main>
+<script>
+const COUNTRIES=[{code:"SA",flag:"🇸🇦",name:"Saudi Arabia"},{code:"AE",flag:"🇦🇪",name:"UAE"},{code:"KW",flag:"🇰🇼",name:"Kuwait"},{code:"QA",flag:"🇶🇦",name:"Qatar"},{code:"OM",flag:"🇴🇲",name:"Oman"},{code:"YE",flag:"🇾🇪",name:"Yemen"},{code:"BH",flag:"🇧🇭",name:"Bahrain"},{code:"EG",flag:"🇪🇬",name:"Egypt"},{code:"IQ",flag:"🇮🇶",name:"Iraq"},{code:"JO",flag:"🇯🇴",name:"Jordan"},{code:"PS",flag:"🇵🇸",name:"Palestine"},{code:"SY",flag:"🇸🇾",name:"Syria"},{code:"LB",flag:"🇱🇧",name:"Lebanon"},{code:"MA",flag:"🇲🇦",name:"Morocco"},{code:"DZ",flag:"🇩🇿",name:"Algeria"},{code:"TN",flag:"🇹🇳",name:"Tunisia"},{code:"LY",flag:"🇱🇾",name:"Libya"},{code:"SD",flag:"🇸🇩",name:"Sudan"},{code:"TR",flag:"🇹🇷",name:"Turkey"},{code:"IL",flag:"🇮🇱",name:"Israel"}];
+const FINISH_COINS=250;
+let progress=Object.fromEntries(COUNTRIES.map(c=>[c.code,0]));
+let wins=loadWins();
+let raceLocked=false;
+function loadWins(){
+  try{return JSON.parse(localStorage.getItem("raceWinsV1")||"{}")}catch(e){return {}}
+}
+function saveWins(){try{localStorage.setItem("raceWinsV1",JSON.stringify(wins))}catch(e){}}
+function renderWins(){
+  const ranked=COUNTRIES.map(c=>({...c,wins:Number(wins[c.code]||0)}))
+    .filter(c=>c.wins>0).sort((a,b)=>b.wins-a.wins||a.name.localeCompare(b.name,"ar"));
+  const podium=document.getElementById("podium");
+  const medals=["🥇","🥈","🥉"];
+  podium.innerHTML=medals.map((medal,i)=>{
+    const c=ranked[i];
+    return `<div class="podium-slot"><span class="medal">${medal}</span><span class="podium-flag">${c?c.flag:"—"}</span></div>`;
+  }).join("");
+  const box=document.getElementById("wins");
+  if(!ranked.length){box.innerHTML='<div class="empty">No winners yet.</div>';return}
+  box.innerHTML=ranked.map((c,i)=>`<div class="win-row"><span>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"}</span><span class="flag-mini">${c.flag}</span><span class="name">${c.name}</span><span class="count">${c.wins} WINS</span></div>`).join("");
+}
+function renderHorse(code){
+  const lane=document.querySelector('.lane[data-code="'+code+'"]');
+  if(!lane)return;
+  const horse=lane.querySelector(".horse");
+  const pct=Math.min(96,(progress[code]/FINISH_COINS)*96);
+  horse.style.left=pct+"%";
+}
+let cheerIndex=0;
+const cheers=[
+  "🔥 Great support! Keep it moving!",
+  "✨ Amazing! Your country is gaining ground!",
+  "💪 Keep cheering — every gift makes a move!",
+  "🚀 Let's go! Push your horse forward!",
+  "👏 The crowd is bringing the energy!"
+];
+function celebrateGift(code,amount){
+  const country=COUNTRIES.find(c=>c.code===code);
+  const banner=document.getElementById("cheer");
+  banner.textContent=country.flag+" "+cheers[cheerIndex++%cheers.length];
+  banner.classList.remove("pop");
+  void banner.offsetWidth;
+  banner.classList.add("pop");
+  const lane=document.querySelector('.lane[data-code="'+code+'"]');
+  const horse=lane.querySelector(".horse");
+  horse.classList.add("boosted");
+  setTimeout(()=>horse.classList.remove("boosted"),420);
+  const burst=document.createElement("span");
+  burst.className="gift-burst";
+  burst.textContent=amount>1?"✨ +"+amount:"✨ +1";
+  burst.style.left=Math.min(90,(progress[code]/FINISH_COINS)*96)+"%";
+  lane.querySelector(".track").appendChild(burst);
+  setTimeout(()=>burst.remove(),760);
+}
+function addGift(code,coins=1){
+  if(raceLocked)return;
+  if(!Object.prototype.hasOwnProperty.call(progress,code))return;
+  const amount=Math.max(1,Math.floor(Number(coins)||1));
+  progress[code]=Math.min(FINISH_COINS,progress[code]+amount);
+  renderHorse(code);
+  celebrateGift(code,amount);
+  if(progress[code]>=FINISH_COINS)finishRace(code);
+}
+function finishRace(code){
+  raceLocked=true;
+  const country=COUNTRIES.find(c=>c.code===code);
+  document.querySelector('.lane[data-code="'+code+'"]').classList.add("winner");
+  const status=document.getElementById("status");
+  status.textContent="🏆 "+country.flag+" "+country.name+"! wins! A new race is starting.";
+  status.classList.add("show");
+  document.getElementById("cheer").textContent="🎉 CHAMPION! "+country.flag+" "+country.name+" takes the win! 🎉";
+  wins[code]=Number(wins[code]||0)+1;
+  saveWins();renderWins();
+  setTimeout(()=>{
+    resetProgressOnly();
+    raceLocked=false;
+    status.classList.remove("show");
+    document.getElementById("cheer").textContent="✨ New race! Send a gift and cheer your country on! ✨";
+  },2200);
+}
+function resetProgressOnly(){
+  for(const c of COUNTRIES){
+    progress[c.code]=0;
+    const lane=document.querySelector('.lane[data-code="'+c.code+'"]');
+    lane.classList.remove("winner");
+    renderHorse(c.code);
+  }
+}
+function resetRace(){resetProgressOnly();raceLocked=false;document.getElementById("status").classList.remove("show")}
+function clearWins(){wins={};saveWins();renderWins()}
+renderWins();
+</script>
+</body>
+</html>
